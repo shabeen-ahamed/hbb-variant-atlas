@@ -1,0 +1,4 @@
+data/variant_summary.txt.gz
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
