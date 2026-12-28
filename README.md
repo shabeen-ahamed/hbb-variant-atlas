@@ -31,8 +31,44 @@ This repository builds a reproducible variant atlas for the three primary human 
 ## Limits, in One Breath
 gnomAD South Asian (`SAS`) frequencies describe a reference cohort label, not a representative population survey of India, and short-read SNV queries do not capture large alpha-globin structural deletions (`-α3.7`, `-α4.2`). See [`writeup/short_note.md`](writeup/short_note.md) for the full analysis.
 
+## How to run
+
+All commands are run from the repository root. The committed tables and figures can be regenerated with the steps below.
+
+1. Create an environment and install the pinned Python packages:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+2. Download the official NCBI ClinVar release into the `data/` folder. `scripts/01_filter_clinvar.py` reads `data/variant_summary.txt.gz`, and that large file is not stored in the repository (it is listed in `.gitignore`):
+
+```bash
+cd data
+curl -O https://ftp.ncbi.nlm.nih.gov/pub/clinvar/tab_delimited/variant_summary.txt.gz
+cd ..
+```
+
+ClinVar is updated regularly, so a newer download can give slightly different counts from the 21 December 2026 snapshot described above.
+
+3. Run the scripts in order:
+
+```bash
+python scripts/01_filter_clinvar.py   # writes data/hbb_hba_grch38.csv
+python scripts/02_query_gnomad.py     # queries the gnomAD v4 API; writes results/tables/gnomad_raw.json and gnomad_af_table.csv
+python scripts/03_plots.py            # writes the ClinVar, gnomAD and HBB lollipop figures
+python scripts/04_ml_baseline.py      # writes the ML baseline metrics and confusion matrix
+```
+
+The plotting and machine-learning scripts only need the committed `data/hbb_hba_grch38.csv` and `results/tables/gnomad_af_table.csv`, so the figures can also be redrawn without downloading ClinVar again.
+
 ## Repository Structure
 ```text
+├── LICENSE                       # MIT license
+├── README.md                     # This overview
+├── requirements.txt              # Pinned Python packages
 ├── data/
 │   ├── README.md                 # Exact download dates and byte sizes
 │   └── hbb_hba_grch38.csv        # Filtered GRCh38 ClinVar table (2,756 rows)
